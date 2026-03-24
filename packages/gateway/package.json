@@ -1,0 +1,36 @@
+{
+  "name": "@helixclaw/gateway",
+  "version": "0.1.0",
+  "description": "HelixClaw gateway: REST + WebSocket transport for autonomous agents",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "bun build src/index.ts src/server.ts --outdir dist --target bun --format esm --sourcemap",
+    "dev": "bun build --watch src/index.ts src/server.ts --outdir dist --target bun --format esm",
+    "test": "bun test",
+    "check": "bunx @biomejs/biome check src"
+  },
+  "dependencies": {
+    "@helix/ai": "*",
+    "@helix/core": "*",
+    "@helix/mcp": "*",
+    "@helix/memory": "*",
+    "@helix/security": "*",
+    "@helix/skills": "*",
+    "@helix/storage-sqlite": "*",
+    "@helixclaw/safety": "*",
+    "@helixclaw/scheduler": "*",
+    "@ngrok/ngrok": "^1.2.1",
+    "cloudflared": "^0.2.0",
+    "discord.js": "^14.17.3",
+    "grammy": "^1.27.0",
+    "hono": "^4.6.0"
+  }
+}

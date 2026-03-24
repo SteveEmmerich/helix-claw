@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HelixClaw Client — Browser Example</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #0f0f0f;
+        color: #e5e7eb;
+        margin: 0;
+        padding: 24px;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      .panel {
+        background: #151515;
+        border: 1px solid #262626;
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .messages {
+        height: 420px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+        background: #101010;
+        border-radius: 10px;
+        border: 1px solid #262626;
+      }
+      .msg {
+        padding: 10px 12px;
+        border-radius: 10px;
+        max-width: 80%;
+        white-space: pre-wrap;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: #1f2937;
+      }
+      .msg.assistant {
+        align-self: flex-start;
+        background: #0b2f1f;
+      }
+      .msg.tool {
+        align-self: flex-start;
+        background: #262626;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      input {
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #2a2a2a;
+        background: #0f0f0f;
+        color: #e5e7eb;
+      }
+      button {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid #2a2a2a;
+        background: #00ff88;
+        color: #0b0b0b;
+        cursor: pointer;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .badge {
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #262626;
+      }
+      .approval {
+        border: 1px solid #00ff88;
+        border-radius: 10px;
+        padding: 10px;
+        margin-top: 10px;
+        background: #0d1f16;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="row">
+        <div class="badge">@helixclaw/client — browser</div>
+        <div class="badge" id="status">disconnected</div>
+      </div>
+      <div class="panel">
+        <div class="messages" id="messages"></div>
+        <div class="controls">
+          <input id="input" placeholder="Type a message" />
+          <button id="send">Send</button>
+          <button id="abort" type="button">Abort</button>
+        </div>
+        <div id="approvals"></div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { HelixClawClient } from "https://unpkg.com/@helixclaw/client/dist/index.js";
+
+      const gatewayUrl = "http://localhost:3000";
+      const token = localStorage.getItem("helixclaw_token") || "helixclaw";
+      const client = new HelixClawClient({ url: gatewayUrl, token });
+
+      const messagesEl = document.getElementById("messages");
+      const approvalsEl = document.getElementById("approvals");
+      const statusEl = document.getElementById("status");
+      const inputEl = document.getElementById("input");
+
+      function addMessage(role, text) {
+        const div = document.createElement("div");
+        div.className = `msg ${role}`;
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function renderApproval(request) {
+        const wrap = document.createElement("div");
+        wrap.className = "approval";
+        wrap.innerHTML = `
+          <div><strong>Approval required</strong></div>
+          <div>${request.dryRun.summary}</div>
+          <div style="margin-top: 8px; display:flex; gap:8px;">
+            <button id="approve-${request.id}">Approve</button>
+            <button id="deny-${request.id}">Deny</button>
+          </div>
+        `;
+        approvalsEl.appendChild(wrap);
+        wrap.querySelector(`#approve-${request.id}`).onclick = () => client.approve(request.id);
+        wrap.querySelector(`#deny-${request.id}`).onclick = () => client.deny(request.id);
+      }
+
+      client.on("connected", () => (statusEl.textContent = "connected"));
+      client.on("disconnected", () => (statusEl.textContent = "disconnected"));
+      client.on("reconnecting", () => (statusEl.textContent = "reconnecting"));
+      client.on("approval_request", (r) => renderApproval(r));
+
+      await client.connect();
+
+      let currentSessionId = null;
+
+      document.getElementById("send").onclick = async () => {
+        const text = inputEl.value.trim();
+        if (!text) return;
+        inputEl.value = "";
+        addMessage("user", text);
+        let assistant = "";
+        for await (const event of client.chat(text, { sessionId: currentSessionId || undefined })) {
+          if (event.type === "text_delta") {
+            assistant += event.delta;
+          }
+          if (event.type === "tool_call") {
+            addMessage("tool", `tool_call: ${event.name}`);
+          }
+          if (event.type === "tool_result") {
+            addMessage("tool", `tool_result: ${event.name}`);
+          }
+          if (event.type === "done") {
+            currentSessionId = event.sessionId ?? currentSessionId;
+            addMessage("assistant", assistant || event.finalMessage);
+          }
+        }
+      };
+
+      document.getElementById("abort").onclick = () => {
+        if (currentSessionId) client.abort(currentSessionId);
+      };
+    </script>
+  </body>
+</html>

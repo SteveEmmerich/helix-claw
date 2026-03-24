@@ -1,0 +1,32 @@
+version: "3.8"
+services:
+  gateway:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - HELIX_PROVIDER=${HELIX_PROVIDER:-ollama}
+      - HELIX_MODEL=${HELIX_MODEL:-kimi-k2.5:cloud}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_ALLOWED_USERS=${TELEGRAM_ALLOWED_USERS:-}
+      - HELIXCLAW_DASHBOARD_TOKEN=${HELIXCLAW_DASHBOARD_TOKEN:-helixclaw}
+    volumes:
+      - helixclaw-data:/root/.hlx
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NEXT_PUBLIC_GATEWAY_URL=http://gateway:3000
+      - HELIXCLAW_DASHBOARD_TOKEN=${HELIXCLAW_DASHBOARD_TOKEN:-helixclaw}
+    depends_on:
+      - gateway
+    restart: unless-stopped
+
+volumes:
+  helixclaw-data:

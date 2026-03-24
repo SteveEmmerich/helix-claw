@@ -1,0 +1,27 @@
+{
+  "name": "@helixclaw/client",
+  "version": "0.1.0",
+  "description": "Typed SDK for HelixClaw gateway — browser, Bun, React Native",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --format esm",
+    "test": "bun test",
+    "check": "bunx @biomejs/biome check src"
+  },
+  "dependencies": {
+    "@helixclaw/gateway": "*"
+  },
+  "devDependencies": {
+    "bun-types": "latest",
+    "react": "^19.0.0",
+    "react-test-renderer": "^19.0.0"
+  }
+}

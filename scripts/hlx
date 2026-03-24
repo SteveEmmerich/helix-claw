@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# nova — launcher script
+# Prefers Bun (native TS, no build step). Falls back to compiled output.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+SRC="$REPO_ROOT/packages/cli/src/bin/nova.ts"
+BUILT="$REPO_ROOT/packages/cli/dist/bin/nova.js"
+
+# Prefer bun — runs TypeScript directly, no build needed
+if command -v bun &> /dev/null; then
+  exec bun run "$SRC" "$@"
+fi
+
+# Fall back to compiled output with node
+if [ -f "$BUILT" ]; then
+  exec node --enable-source-maps "$BUILT" "$@"
+fi
+
+echo "Error: bun not found and no compiled output at $BUILT"
+echo "Install bun: curl -fsSL https://bun.sh/install | bash"
+exit 1

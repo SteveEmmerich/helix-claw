@@ -1,0 +1,31 @@
+{
+  "name": "@helixclaw/safety",
+  "version": "0.1.0",
+  "description": "Approval gate and safety middleware for HelixClaw",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "bun": "./src/index.ts",
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./notifiers/webhook": {
+      "bun": "./src/notifiers/webhook.ts",
+      "import": "./dist/notifiers/webhook.js",
+      "types": "./dist/notifiers/webhook.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "bun build src/index.ts src/notifiers/*.ts --outdir dist --target bun --format esm --sourcemap",
+    "dev": "bun build --watch src/index.ts src/notifiers/*.ts --outdir dist --target bun --format esm",
+    "test": "bun test",
+    "check": "bunx @biomejs/biome check src"
+  },
+  "dependencies": {
+    "@helix/ai": "*",
+    "@helix/core": "*",
+    "diff": "^5.2.0"
+  }
+}
