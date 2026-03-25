@@ -1,22 +1,10 @@
-# Bun configuration
-# https://bun.sh/docs/runtime/bunfig
-
-[install]
-# Use exact versions for reproducibility
-exact = false
-
-[test]
-# Test file patterns
-include = ["packages/*/tests/**/*.test.ts", "packages/*/src/**/*.test.ts"]
-# Exclude app e2e tests (Playwright has its own runner)
-exclude = ["apps/**"]
-# Timeout per test
-timeout = 10000
-# Coverage
-coverage = true
-coverageReporter = ["text", "lcov"]
-coverageDir = "coverage"
-
-[build]
-# Production build target
-target = "bun"
+[install.overrides]
+# Uncomment for local development with a sibling helix-adk checkout:
+# "@helix/core" = "../helix-adk/packages/core"
+# "@helix/ai" = "../helix-adk/packages/ai"
+# "@helix/mcp" = "../helix-adk/packages/mcp"
+# "@helix/storage-sqlite" = "../helix-adk/packages/storage-sqlite"
+# "@helix/skills" = "../helix-adk/packages/skills"
+# "@helix/memory" = "../helix-adk/packages/memory"
+# "@helix/security" = "../helix-adk/packages/security"
+# "@helix/cli" = "../helix-adk/packages/cli"

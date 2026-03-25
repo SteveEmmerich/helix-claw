@@ -18,8 +18,8 @@
     "check": "bunx @biomejs/biome check src"
   },
   "dependencies": {
-    "@helix/ai": "*",
-    "@helix/core": "*",
+    "@helix/ai": "github:SteveEmmerich/helix-adk#main",
+    "@helix/core": "github:SteveEmmerich/helix-adk#main",
     "croner": "^7.0.0"
   }
 }
